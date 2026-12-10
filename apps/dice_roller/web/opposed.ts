@@ -1,5 +1,6 @@
 import {startOpposedSession,advanceOpposedSession,resolveOpposedReturn,
  type OpposedRollSession,type OpposedSessionInput,type OpposedSessionRequest} from "../../../packages/rules_engine/src";
+// @ts-ignore: Plain JavaScript transport module, bundled by esbuild.
 import {ReliablePeer} from "../../../packages/communications/reliable-peer.mjs";
 
 type Role="A"|"B";
@@ -10,14 +11,14 @@ type RecordState={
  session:OpposedRollSession|null;turn:number;waiting:number|null;
  lastHandled:number;answered:Record<string,OpposedSessionInput>;received:boolean;
 };
-declare class ReliablePeer {
+/* declare class ReliablePeer {
  constructor(options:{store:{load():any;save(value:any):void};send(message:string):void;
  onEvent:(event:GameEvent,id:string)=>void;onState:(status:{online:boolean;pending:number})=>void;
  retryMs?:number});
  online:boolean;state:{outbox:any[];inbox:string[]};
  enqueue(event:GameEvent,id:string):string;receive(raw:string):void;
  setOnline(active:boolean):void;tick():void;status():{online:boolean;pending:number};
-}
+}*/
 const root=document.querySelector<HTMLElement>("#opposed")!;
 const tabKey=sessionStorage.getItem("reactive-opposed-tab")||crypto.randomUUID();
 sessionStorage.setItem("reactive-opposed-tab",tabKey);
@@ -131,7 +132,7 @@ function receiveEvent(e:GameEvent,_id:string){
  }
  if(e.kind==="request"&&game.role==="B"){
   if(!e.request||!Number.isSafeInteger(e.turn)||e.turn!<1)throw Error("Invalid request");
-  if(game.contest!==e.contest)game.contest=e.contest!;
+  if(game.contest!==e.contest){game.contest=e.contest!;game.answered={};game.lastHandled=-1;game.session=null;}
   game.stage="playing";save();respond(e.request,e.turn!);return;
  }
  if(e.kind==="input"&&game.role==="A"&&game.session){
@@ -142,7 +143,9 @@ function receiveEvent(e:GameEvent,_id:string){
      e.input.type===required.type&&e.input.side==="B"||
      required.type==="edge-choice"&&required.sideWithEdge==="B"&&e.input.type==="edge-decision"||
      required.type==="risk-skills"&&e.input.type==="risk-skills"){
-     game.session=advanceOpposedSession(game.session,e.input);
+     const input=required.type==="risk-skills"&&e.input.type==="risk-skills"?
+       {...e.input,aSkill:game.ownSkill}:e.input;
+     game.session=advanceOpposedSession(game.session,input);
      game.waiting=null;save();drive();return;
   }
   throw Error("Unexpected opponent input");
@@ -190,7 +193,6 @@ function begin(){
  game.contest=crypto.randomUUID();game.turn=0;game.waiting=null;
  game.session=startOpposedSession(game.ownSkill,game.peerSkill);
  game.stage="playing";save();
- emit({kind:"request",contest:game.contest,turn:0,request:{type:"complete"}}); // session identity announcement only
  drive();
 }
 function results(){
