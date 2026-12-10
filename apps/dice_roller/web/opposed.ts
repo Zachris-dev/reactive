@@ -122,13 +122,13 @@ function respond(req:OpposedSessionRequest,turn:number){
 function receiveEvent(e:GameEvent,_id:string){
  if(!e||typeof e.kind!=="string")throw Error("Invalid event");
  if(e.kind==="ready"&&game.role==="A"&&(!game.session||game.session.request.type==="complete")){
-  if(!Number.isSafeInteger(e.skill)||e.skill!<0||e.skill!>999)throw Error("Invalid opponent skill");
+  if(typeof e.skill!=="number"||!Number.isSafeInteger(e.skill)||e.skill<0||e.skill>999)throw Error("Invalid opponent skill");
   // A owns contest ID. A's initial invitation defines it.
   game.peerSkill=e.skill!;
   save();render();return;
  }
  if(e.kind==="request"&&game.role==="B"){
-  if(!e.request||!Number.isSafeInteger(e.turn)||e.turn!<1)throw Error("Invalid request");
+  if(!e.request||typeof e.turn!=="number"||!Number.isSafeInteger(e.turn)||e.turn<1)throw Error("Invalid request");
   if(game.contest!==e.contest){game.contest=e.contest!;game.answered={};game.lastHandled=-1;game.session=null;}
   game.stage="playing";save();respond(e.request,e.turn!);return;
  }
@@ -149,7 +149,7 @@ function receiveEvent(e:GameEvent,_id:string){
  }
  if(e.kind==="state"&&game.role==="B"&&e.session&&e.contest===game.contest){
   // Display only; A coordinates session processing.
-  if(e.turn!>=game.lastHandled &&
+  if(typeof e.turn==="number"&&e.turn>=game.lastHandled &&
      !(e.turn===game.lastHandled && game.session?.request.type==="complete" &&
        e.session.request.type!=="complete")){
     game.lastHandled=e.turn!;game.session=e.session;game.stage="playing";save();render();
