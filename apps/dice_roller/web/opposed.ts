@@ -116,7 +116,7 @@ function respond(req:OpposedSessionRequest,turn:number){
 }
 function receiveEvent(e:GameEvent,_id:string){
  if(!e||typeof e.kind!=="string")throw Error("Invalid event");
- if(e.kind==="ready"&&game.role==="A"&&game.stage!=="playing"){
+ if(e.kind==="ready"&&game.role==="A"&&(!game.session||game.session.request.type==="complete")){
   if(!Number.isSafeInteger(e.skill)||e.skill!<0||e.skill!>999)throw Error("Invalid opponent skill");
   // A owns contest ID. A's initial invitation defines it.
   game.peerSkill=e.skill!;
