@@ -157,7 +157,28 @@ Do not call the system production-secure until the following are implemented and
 - [ ] Implement independent local multiplayer admission and encryption without relying on cloud login; never claim GM approval equals cloud identity.
 - [ ] Validate public-host configuration in an isolated staging deployment and perform a focused security review before release.
 
-## 10. Maintenance rules
+## 10. Direct opposed-roll peer prototype (experimental)
+
+The browser dice-roller now has an isolated `opposed.html` prototype using
+WebRTC DataChannels with `iceServers: []`. WebRTC encrypts the data channel
+using DTLS, but this prototype's manual offer/answer exchange **does not**
+authenticate account, device, campaign, or permission identity. Treat any
+untrusted SDP exchange as susceptible to peer substitution.
+
+`packages/communications/reliable-peer.mjs` provides a persisted message
+queue, retry on missing application acknowledgments, receiver ID deduplication
+and retained unsent operations on refresh. Its localStorage persistence is
+not an atomic database transaction, and the 4,096-ID deduplication window
+must not be treated as permanent global exactly-once processing. Browser
+tab closure, storage clearing and manual reconnection remain limitations.
+
+The opposed-roll UI uses the shared rules engine, but optional Edge decisions
+and new Risk skill selections are not yet interactive. Pairing is manual, and
+the prototype has not been browser-integration-tested. Do not reuse this
+unauthenticated peer path for private campaign records or real campaign
+authority. See [Direct Opposed Rolls](direct-opposed-rolls.md).
+
+## 11. Maintenance rules
 
 1. **Update this document whenever security-sensitive code changes**. Mark entries as implemented only when real code exists; distinguish planned protection from operational protection.
 2. For each new message: register its schema, define its authoritative actor/resource checks, model failure and replay behavior, and add positive, negative and boundary tests.
