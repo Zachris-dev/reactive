@@ -15,13 +15,14 @@
     "roll": "npm run build --silent && node dist/apps/dice_roller/src/main.js",
     "test:roll": "npm run build && node dist/tests/rules_engine/run.js roll && node dist/tests/rules_engine/cases.js --log quiet --suite roll",
     "test:result": "npm run build && node dist/tests/rules_engine/run.js result && node dist/tests/rules_engine/cases.js --log quiet --suite result",
-    "build:web": "esbuild apps/dice_roller/web/main.ts --bundle --platform=browser --format=iife --target=es2022 --outfile=apps/dice_roller/web/bundle.js",
+    "build:web": "esbuild apps/dice_roller/web/main.ts --bundle --platform=browser --format=iife --target=es2022 --outfile=apps/dice_roller/web/bundle.js && esbuild apps/dice_roller/web/opposed.ts --bundle --platform=browser --format=iife --target=es2022 --outfile=apps/dice_roller/web/opposed-bundle.js",
     "test:parser": "node tests/character_sheet/run-grouped.mjs parser",
     "test:creation": "node tests/character_sheet/run-grouped.mjs creation",
     "test:character": "node tests/character_sheet/run-grouped.mjs creation",
     "test:all": "npm test && npm run test:creation && npm run test:server",
     "validate:campaign": "node tests/character_sheet/validate-campaign.mjs",
-    "test:server": "node --test tests/character_server/policy.test.mjs tests/character_server/http.test.mjs tests/character_server/protocol.test.mjs"
+    "test:server": "node --test tests/character_server/policy.test.mjs tests/character_server/http.test.mjs tests/character_server/protocol.test.mjs",
+    "test:peer": "node --test tests/character_server/reliable-peer.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.8.3",
