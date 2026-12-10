@@ -20,3 +20,17 @@ The manual/automatic preference persists in localStorage.
 This first prototype tracks *one participant's* dice, including Risk triggered
 by that participant or reported from an opponent. It does not calculate a full
 opposed outcome or campaign effects.
+
+## Direct opposed rolls (experimental)
+
+Open `opposed.html` in two browser windows after `npm run build:web`.
+The two apps establish an encrypted WebRTC DataChannel using manually
+exchanged offer/answer text (no Character Server or cloud required).
+A and B each generate their own dice; the same resumable rules engine
+tracks fractional rounding, doubling, Edge and Risk. This first automatic
+prototype declines optional Edge and reuses the saved skills during Risk.
+
+For setup, limitations and the packet-loss tests, see
+[direct-opposed-rolls.md](../../../docs/direct-opposed-rolls.md).
+Run `test.cmd peer` to test lost packets, lost acknowledgments and reconnect
+state. This is not yet a production-authenticated multiplayer mode.
