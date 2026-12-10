@@ -225,7 +225,9 @@ function render(){
  (game.waiting!==null?"<p class='warn'>Waiting for B's roll · step "+game.waiting+"</p>":"")+
  results()+"</section><section><h2>Delivery</h2><p>Unacknowledged messages: "+peer.status().pending+
  "</p><p>"+(peer.online?"Connected":"Disconnected — saved messages will be retried after reconnecting")+
- "</p><p class='muted'>The original dice values are preserved on retry; no automatic reroll occurs because an acknowledgment is lost.</p></section>"+
+ "</p>"+(peer.state.outbox.some((event:any)=>event.attempts>=7)?
+ "<p class='warn'>Delivery still unconfirmed after repeated retries. Check the peer connection; don't reroll.</p>":"")+
+ "<p class='muted'>The original dice values are preserved on retry; no automatic reroll occurs because an acknowledgment is lost.</p></section>"+
  (protocolNote?"<p class='notice'>"+escape(protocolNote)+"</p>":"");
  (document.querySelector("#outgoing") as HTMLTextAreaElement).value=signalOut;
  (document.querySelector("#offer") as HTMLButtonElement).onclick=()=>run(hostOffer);
