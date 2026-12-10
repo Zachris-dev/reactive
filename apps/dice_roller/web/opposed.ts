@@ -11,14 +11,7 @@ type RecordState={
  session:OpposedRollSession|null;turn:number;waiting:number|null;
  lastHandled:number;answered:Record<string,OpposedSessionInput>;received:boolean;
 };
-/* declare class ReliablePeer {
- constructor(options:{store:{load():any;save(value:any):void};send(message:string):void;
- onEvent:(event:GameEvent,id:string)=>void;onState:(status:{online:boolean;pending:number})=>void;
- retryMs?:number});
- online:boolean;state:{outbox:any[];inbox:string[]};
- enqueue(event:GameEvent,id:string):string;receive(raw:string):void;
- setOnline(active:boolean):void;tick():void;status():{online:boolean;pending:number};
-}*/
+
 const root=document.querySelector<HTMLElement>("#opposed")!;
 const tabKey=sessionStorage.getItem("reactive-opposed-tab")||crypto.randomUUID();
 sessionStorage.setItem("reactive-opposed-tab",tabKey);
@@ -42,8 +35,8 @@ function rollDie(sides:number){
 }
 const peer=new ReliablePeer({
  store:{load:()=>JSON.parse(localStorage.getItem(key+"-peer")||"null"),
- save:value=>localStorage.setItem(key+"-peer",JSON.stringify(value))},
- send:message=>{if(channel?.readyState!=="open")throw Error("Channel closed");channel.send(message);},
+ save:(value:unknown)=>localStorage.setItem(key+"-peer",JSON.stringify(value))},
+ send:(message:string)=>{if(channel?.readyState!=="open")throw Error("Channel closed");channel.send(message);},
  onEvent:(event:GameEvent,id:string)=>receiveEvent(event,id),
  onState:()=>render()
 });
