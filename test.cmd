@@ -14,6 +14,13 @@ if /I "%~1"=="roll" (
   goto :check
 )
 
+if /I "%~1"=="peer" (
+  if not "%~2"=="" goto :usage
+  call npm run test:peer
+  call set "TEST_ERROR=%%ERRORLEVEL%%"
+  goto :check
+)
+
 if /I "%~1"=="result" (
   if not "%~2"=="" goto :usage
   call npm run test:result
@@ -103,11 +110,12 @@ echo Tests passed.
 exit /b 0
 
 :usage
-echo Usage: test.cmd [roll^|result^|parser^|creation^|character^|server^|validate^|all] [-v^|--verbose]
+echo Usage: test.cmd [roll^|peer^|result^|parser^|creation^|character^|server^|validate^|all] [-v^|--verbose]
 echo.
 echo   no parameter  Run all test suites (grouped character results)
 echo   roll          Run roll engine tests only
 echo   result        Run resolution tests only
+echo   peer          Run two-app reliable roll delivery tests
 echo   parser        Run campaign parsing and selection tests
 echo   creation      Run grouped parser, allocation, and save/load tests
 echo   character     Run grouped parser, allocation, and save/load tests
