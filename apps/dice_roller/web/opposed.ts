@@ -29,8 +29,7 @@ const initial:RecordState={role:"A",contest:crypto.randomUUID(),stage:"pairing",
 let game:RecordState=stored?JSON.parse(stored):initial;
 let channel:RTCDataChannel|null=null;
 let rtc:RTCPeerConnection|null=null;
-let signalOut="",connectionNote="Not connected",protocolNote="",pendingOffer="";
-let live=false;
+let signalOut="",connectionNote="Not connected",protocolNote="";
 function save(){localStorage.setItem(key,JSON.stringify(game));}
 function status(){return "Connection: "+connectionNote+" · pending acknowledgments: "+peer.status().pending;}
 function escape(value:unknown){
@@ -57,9 +56,9 @@ function fail(msg:string){protocolNote=msg;render();}
 function onChannel(c:RTCDataChannel){
  if(channel&&channel!==c&&channel.readyState==="open")channel.close();
  channel=c;
- c.onopen=()=>{live=true;connectionNote="Connected";peer.setOnline(true);render();
+ c.onopen=()=>{connectionNote="Connected";peer.setOnline(true);render();
    if(game.role==="B")emit({kind:"ready",skill:game.ownSkill,contest:game.contest});};
- c.onclose=()=>{live=false;connectionNote="Disconnected; pending messages preserved";
+ c.onclose=()=>{connectionNote="Disconnected; pending messages preserved";
    peer.setOnline(false);render();};
  c.onerror=()=>{connectionNote="Channel error";render();};
  c.onmessage=event=>{if(typeof event.data==="string")peer.receive(event.data);};
@@ -152,7 +151,9 @@ function receiveEvent(e:GameEvent,_id:string){
  }
  if(e.kind==="state"&&game.role==="B"&&e.session&&e.contest===game.contest){
   // Display only; A coordinates session processing.
-  if(e.turn!>=game.lastHandled){
+  if(e.turn!>=game.lastHandled &&
+     !(e.turn===game.lastHandled && game.session?.request.type==="complete" &&
+       e.session.request.type!=="complete")){
     game.lastHandled=e.turn!;game.session=e.session;game.stage="playing";save();render();
   }
  }
