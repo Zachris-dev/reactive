@@ -40,8 +40,7 @@ const peer=new ReliablePeer({
  onEvent:(event:GameEvent,id:string)=>receiveEvent(event,id),
  onState:()=>render()
 });
-function emit(e:GameEvent){
- const id=crypto.randomUUID();
+function emit(e:GameEvent,id=crypto.randomUUID()){
  peer.enqueue(e,id);
  return id;
 }
@@ -103,7 +102,13 @@ function requestKey(req:OpposedSessionRequest){return JSON.stringify(req);}
 function respond(req:OpposedSessionRequest,turn:number){
  // B must never regenerate the result for a duplicate request.
  const k=String(turn);
- if(game.answered[k]){emit({kind:"input",contest:game.contest,turn,input:game.answered[k]});return;}
+ const responseId="input:"+game.contest+":"+turn;
+ if(game.answered[k]){
+  if(!peer.state.outbox.some((entry:any)=>entry.id===responseId))
+   emit({kind:"input",contest:game.contest,turn,input:game.answered[k]},responseId);
+  else peer.tick();
+  return;
+ }
  let input:OpposedSessionInput;
  if(req.type==="fraction-die"&&req.side==="B")input={type:"fraction-die",side:"B",value:rollDie(10)};
  else if(req.type==="roll-dice"&&req.side==="B")input={type:"roll-dice",side:"B",dice:[rollDie(6),rollDie(6),rollDie(6)]};
@@ -111,7 +116,7 @@ function respond(req:OpposedSessionRequest,turn:number){
  else if(req.type==="risk-skills")input={type:"risk-skills",aSkill:0,bSkill:game.ownSkill};
  else throw Error("Unexpected request for peer B");
  game.answered[k]=input;
- save();emit({kind:"input",contest:game.contest,turn,input});
+ save();emit({kind:"input",contest:game.contest,turn,input},responseId);
  render();
 }
 function receiveEvent(e:GameEvent,_id:string){
